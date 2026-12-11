@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Galeri Koleksi — Web Gallery & GitHub Ready</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .gallery-card img {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .gallery-card:hover img {
+      transform: scale(1.04);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+  <!-- Header / Navbar -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-white/85 dark:bg-slate-900/85 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="images" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">Galeri Koleksi</h1>
+          <p id="repoBadge" class="text-xs text-slate-500 dark:text-slate-400 truncate">Koleksi Lokal • Siap GitHub Pages</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="openGithubBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200 transition shadow-sm"
+        >
+          <i data-lucide="github" class="w-4 h-4"></i>
+          <span>Hubungkan GitHub</span>
+        </button>
+
+        <button
+          id="themeToggleBtn"
+          type="button"
+          aria-label="Ubah tema"
+          class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition"
+        >
+          <i id="themeIconSun" data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+          <i id="themeIconMoon" data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero & Controls -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+    <section class="mb-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800 mb-3">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            <span id="statusText">5 Foto Tersimpan</span>
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Koleksi Foto Pilihan</h2>
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-1 max-w-2xl">
+            Klik foto untuk melihat ukuran penuh, filter berdasarkan kategori, atau sinkronkan langsung dengan repositori GitHub publik milikmu.
+          </p>
+        </div>
+
+        <!-- Search Input -->
+        <div class="relative w-full md:w-72 shrink-0">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="Cari judul atau momen..."
+            class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+          />
+        </div>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div id="categoryFilters" class="flex flex-wrap items-center gap-2"></div>
+    </section>
+
+    <!-- Gallery Grid -->
+    <section id="galleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></section>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden text-center py-16 px-4 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-white/60 dark:bg-slate-900/40">
+      <i data-lucide="image-off" class="w-10 h-10 mx-auto text-slate-400 mb-3"></i>
+      <h3 class="text-base font-semibold">Tidak ada foto yang cocok</h3>
+      <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Coba kata kunci lain atau pilih kategori "Semua".</p>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 mt-12 py-6">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+      <p>Galeri Koleksi • Dibuat siap untuk GitHub Pages</p>
+      <div class="flex items-center gap-4">
+        <a id="githubFooterLink" href="https://github.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 hover:text-indigo-600 dark:hover:text-indigo-400 transition">
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          <span id="githubFooterText">Buka GitHub</span>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div id="lightboxModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/90 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+    <button id="lightboxClose" type="button" aria-label="Tutup pratinjau" class="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition">
+      <i data-lucide="x" class="w-5 h-5"></i>
+    </button>
+
+    <button id="lightboxPrev" type="button" aria-label="Foto sebelumnya" class="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition">
+      <i data-lucide="chevron-left" class="w-6 h-6"></i>
+    </button>
+
+    <button id="lightboxNext" type="button" aria-label="Foto berikutnya" class="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition">
+      <i data-lucide="chevron-right" class="w-6 h-6"></i>
+    </button>
+
+    <div class="max-w-4xl w-full flex flex-col items-center">
+      <div class="relative max-h-[75vh] w-full flex items-center justify-center">
+        <img id="lightboxImg" src="" alt="" class="max-h-[75vh] max-w-full w-auto h-auto rounded-2xl shadow-2xl object-contain" />
+      </div>
+      <div class="mt-4 text-center text-white max-w-xl px-2">
+        <span id="lightboxCategory" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-500/30 text-indigo-200 border border-indigo-400/30 mb-1.5"></span>
+        <h3 id="lightboxTitle" class="text-lg font-semibold"></h3>
+        <p id="lightboxDesc" class="text-sm text-slate-300 mt-1"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- GitHub Connect & Deploy Guide Modal -->
+  <div id="githubModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="githubModalTitle">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="github" class="w-5 h-5 text-slate-900 dark:text-white"></i>
+          <h3 id="githubModalTitle" class="font-semibold text-base">Integrasi GitHub & Hosting Online</h3>
+        </div>
+        <button id="closeGithubModal" type="button" aria-label="Tutup modal" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Modal Tabs -->
+      <div class="px-5 pt-3 flex gap-2 border-b border-slate-200 dark:border-slate-800">
+        <button id="tabSyncBtn" type="button" class="pb-2.5 px-1 text-sm font-medium border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400">
+          Ambil Foto dari Repo
+        </button>
+        <button id="tabDeployBtn" type="button" class="pb-2.5 px-1 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200">
+          Cara Online via GitHub Pages
+        </button>
+      </div>
+
+      <!-- Tab 1: Sync from GitHub Repo -->
+      <div id="tabSyncPanel" class="p-5 space-y-4">
+        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+          Hubungkan ke repositori GitHub publik untuk memuat foto langsung dari folder repo menggunakan GitHub API.
+        </p>
+
+        <form id="githubForm" class="space-y-3">
+          <div>
+            <label for="repoInput" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Username / Nama Repo</label>
+            <input
+              id="repoInput"
+              type="text"
+              placeholder="contoh: username/galeri-foto"
+              class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              required
+            />
+          </div>
+          <div>
+            <label for="folderInput" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Folder Gambar (opsional)</label>
+            <input
+              id="folderInput"
+              type="text"
+              value="images"
+              placeholder="images (kosongkan jika di root)"
+              class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+
+          <div id="githubFeedback" class="hidden text-xs rounded-xl px-3 py-2"></div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button
+              id="resetLocalBtn"
+              type="button"
+              class="px-3 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+            >
+              Kembalikan Koleksi Awal
+            </button>
+            <button
+              id="syncSubmitBtn"
+              type="submit"
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-indigo-600 text-white hover:bg-indigo-700 transition"
+            >
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              <span>Muat dari GitHub</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tab 2: Deploy Guide -->
+      <div id="tabDeployPanel" class="p-5 hidden space-y-3 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+        <ol class="list-decimal pl-5 space-y-2">
+          <li>Buat repositori baru di <strong>github.com</strong> (pilih <strong>Public</strong>).</li>
+          <li>Ekstrak file <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">github-gallery.zip</code> lalu unggah isi foldernya (<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">index.html</code>, folder <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">images/</code>, dan <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">README.md</code>) ke repositori tersebut.</li>
+          <li>Buka menu <strong>Settings &rarr; Pages</strong> di repositori GitHub kamu.</li>
+          <li>Pada bagian <strong>Branch</strong>, pilih <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">main</code> dan folder <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">/ (root)</code>, lalu klik <strong>Save</strong>. Website akan online di <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">https://username.github.io/nama-repo/</code>.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const INITIAL_PHOTOS = [
+      {
+        id: 'foto-1',
+        title: 'Suasana Gedung & Jalanan',
+        category: 'Santai',
+        description: 'Momen kasual di luar gedung modern dengan aktivitas pembersihan kaca di latar belakang.',
+        src: 'images/foto-1.jpg'
+      },
+      {
+        id: 'foto-2',
+        title: 'Malam di Jalanan Kota',
+        category: 'Momen',
+        description: 'Potret malam hari dengan kaos Berastagi di tengah suasana lampu jalan yang ramai.',
+        src: 'images/foto-2.jpg'
+      },
+      {
+        id: 'foto-3',
+        title: 'Kopi OldTown Abong Jepri',
+        category: 'Santai',
+        description: 'Gaya santai menikmati secangkir kopi hangat dan kemasan OldTown White Coffee Hazelnut.',
+        src: 'images/foto-3.jpg'
+      },
+      {
+        id: 'foto-4',
+        title: 'Gaya Karpet Merah',
+        category: 'Acara',
+        description: 'Penampilan serba putih dengan peci di acara panggung berlatar lampu sorot biru.',
+        src: 'images/foto-4.jpg'
+      },
+      {
+        id: 'foto-5',
+        title: 'Aksi Donor Darah',
+        category: 'Momen',
+        description: 'Momen berbagi kebaikan saat mendonorkan darah di RSUD Kelet Provinsi Jawa Tengah.',
+        src: 'images/foto-5.jpg'
+      }
+    ];
+
+    let photos = [...INITIAL_PHOTOS];
+    let activeCategory = 'Semua';
+    let searchQuery = '';
+    let filteredPhotos = [...photos];
+    let currentLightboxIndex = 0;
+
+    const galleryGrid = document.getElementById('galleryGrid');
+    const emptyState = document.getElementById('emptyState');
+    const categoryFilters = document.getElementById('categoryFilters');
+    const searchInput = document.getElementById('searchInput');
+    const statusText = document.getElementById('statusText');
+    const repoBadge = document.getElementById('repoBadge');
+    const githubFooterLink = document.getElementById('githubFooterLink');
+    const githubFooterText = document.getElementById('githubFooterText');
+
+    // Theme
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    try {
+      if (localStorage.getItem('gallery_theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+    } catch (_) {}
+
+    themeToggleBtn.addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      try {
+        localStorage.setItem('gallery_theme', isDark ? 'dark' : 'light');
+      } catch (_) {}
+    });
+
+    function getCategories() {
+      const cats = new Set(['Semua']);
+      photos.forEach(p => cats.add(p.category || 'Lainnya'));
+      return Array.from(cats);
+    }
+
+    function renderCategories() {
+      const cats = getCategories();
+      if (!cats.includes(activeCategory)) activeCategory = 'Semua';
+      categoryFilters.innerHTML = cats.map(cat => {
+        const active = cat === activeCategory;
+        return `
+          <button
+            type="button"
+            data-category="${cat}"
+            class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition ${
+              active
+                ? 'bg-indigo-600 text-white shadow-sm'
+                : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
+            }"
+          >${cat}</button>
+        `;
+      }).join('');
+
+      categoryFilters.querySelectorAll('button[data-category]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeCategory = btn.getAttribute('data-category');
+          renderCategories();
+          renderGallery();
+        });
+      });
+    }
+
+    function renderGallery() {
+      const q = searchQuery.trim().toLowerCase();
+      filteredPhotos = photos.filter(p => {
+        const matchCat = activeCategory === 'Semua' || p.category === activeCategory;
+        const matchQuery = !q || p.title.toLowerCase().includes(q) || p.description.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
+        return matchCat && matchQuery;
+      });
+
+      statusText.textContent = `${filteredPhotos.length} dari ${photos.length} Foto`;
+
+      if (filteredPhotos.length === 0) {
+        galleryGrid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      galleryGrid.innerHTML = filteredPhotos.map((item, idx) => `
+        <article
+          class="gallery-card group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-md transition cursor-pointer flex flex-col"
+          data-index="${idx}"
+        >
+          <div class="relative aspect-[4/3] bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <img
+              src="${item.src}"
+              alt="${item.title}"
+              loading="lazy"
+              class="w-full h-full object-cover object-top"
+            />
+            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-950/70 text-white backdrop-blur-sm">
+              ${item.category}
+            </span>
+          </div>
+          <div class="p-4 flex-1 flex flex-col justify-between">
+            <div>
+              <h3 class="font-semibold text-base text-slate-900 dark:text-slate-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition">
+                ${item.title}
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1 line-clamp-2">
+                ${item.description}
+              </p>
+            </div>
+          </div>
+        </article>
+      `).join('');
+
+      galleryGrid.querySelectorAll('article[data-index]').forEach(card => {
+        card.addEventListener('click', () => {
+          openLightbox(Number(card.getAttribute('data-index')));
+        });
+      });
+    }
+
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderGallery();
+    });
+
+    // Lightbox
+    const lightboxModal = document.getElementById('lightboxModal');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxTitle = document.getElementById('lightboxTitle');
+    const lightboxDesc = document.getElementById('lightboxDesc');
+    const lightboxCategory = document.getElementById('lightboxCategory');
+
+    function updateLightbox() {
+      const item = filteredPhotos[currentLightboxIndex];
+      if (!item) return;
+      lightboxImg.src = item.src;
+      lightboxImg.alt = item.title;
+      lightboxTitle.textContent = item.title;
+      lightboxDesc.textContent = item.description;
+      lightboxCategory.textContent = item.category;
+    }
+
+    function openLightbox(index) {
+      currentLightboxIndex = index;
+      updateLightbox();
+      lightboxModal.classList.remove('hidden');
+      lightboxModal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+      lightboxModal.classList.add('hidden');
+      lightboxModal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
+    document.getElementById('lightboxPrev').addEventListener('click', () => {
+      currentLightboxIndex = (currentLightboxIndex - 1 + filteredPhotos.length) % filteredPhotos.length;
+      updateLightbox();
+    });
+    document.getElementById('lightboxNext').addEventListener('click', () => {
+      currentLightboxIndex = (currentLightboxIndex + 1) % filteredPhotos.length;
+      updateLightbox();
+    });
+    lightboxModal.addEventListener('click', (e) => {
+      if (e.target === lightboxModal) closeLightbox();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (lightboxModal.classList.contains('hidden')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') {
+        currentLightboxIndex = (currentLightboxIndex - 1 + filteredPhotos.length) % filteredPhotos.length;
+        updateLightbox();
+      }
+      if (e.key === 'ArrowRight') {
+        currentLightboxIndex = (currentLightboxIndex + 1) % filteredPhotos.length;
+        updateLightbox();
+      }
+    });
+
+    // GitHub Modal & API Sync
+    const githubModal = document.getElementById('githubModal');
+    const openGithubBtn = document.getElementById('openGithubBtn');
+    const closeGithubModal = document.getElementById('closeGithubModal');
+    const tabSyncBtn = document.getElementById('tabSyncBtn');
+    const tabDeployBtn = document.getElementById('tabDeployBtn');
+    const tabSyncPanel = document.getElementById('tabSyncPanel');
+    const tabDeployPanel = document.getElementById('tabDeployPanel');
+    const githubForm = document.getElementById('githubForm');
+    const repoInput = document.getElementById('repoInput');
+    const folderInput = document.getElementById('folderInput');
+    const githubFeedback = document.getElementById('githubFeedback');
+    const resetLocalBtn = document.getElementById('resetLocalBtn');
+
+    function setModalTab(tab) {
+      const isSync = tab === 'sync';
+      tabSyncPanel.classList.toggle('hidden', !isSync);
+      tabDeployPanel.classList.toggle('hidden', isSync);
+      tabSyncBtn.className = `pb-2.5 px-1 text-sm font-medium border-b-2 ${
+        isSync ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400' : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400'
+      }`;
+      tabDeployBtn.className = `pb-2.5 px-1 text-sm font-medium border-b-2 ${
+        !isSync ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400' : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400'
+      }`;
+    }
+
+    tabSyncBtn.addEventListener('click', () => setModalTab('sync'));
+    tabDeployBtn.addEventListener('click', () => setModalTab('deploy'));
+
+    openGithubBtn.addEventListener('click', () => {
+      githubModal.classList.remove('hidden');
+      githubModal.classList.add('flex');
+    });
+
+    function hideGithubModal() {
+      githubModal.classList.add('hidden');
+      githubModal.classList.remove('flex');
+    }
+
+    closeGithubModal.addEventListener('click', hideGithubModal);
+    githubModal.addEventListener('click', (e) => {
+      if (e.target === githubModal) hideGithubModal();
+    });
+
+    function showFeedback(msg, isError) {
+      githubFeedback.textContent = msg;
+      githubFeedback.className = `text-xs rounded-xl px-3 py-2 ${
+        isError
+          ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200 dark:border-rose-800'
+          : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
+      }`;
+      githubFeedback.classList.remove('hidden');
+    }
+
+    function updateRepoLinks(repoSlug) {
+      if (!repoSlug) {
+        repoBadge.textContent = 'Koleksi Lokal • Siap GitHub Pages';
+        githubFooterLink.href = 'https://github.com';
+        githubFooterText.textContent = 'Buka GitHub';
+      } else {
+        repoBadge.textContent = `Terhubung: github.com/${repoSlug}`;
+        githubFooterLink.href = `https://github.com/${repoSlug}`;
+        githubFooterText.textContent = repoSlug;
+      }
+    }
+
+    async function loadFromGithub(repoSlug, folderPath) {
+      const cleanRepo = repoSlug.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\/+$/, '');
+      const cleanPath = folderPath.trim().replace(/^\/+|\/+$/g, '');
+      const apiUrl = `https://api.github.com/repos/${cleanRepo}/contents/${cleanPath}`;
+
+      showFeedback('Mengambil daftar gambar dari GitHub...', false);
+      try {
+        const res = await fetch(apiUrl);
+        if (!res.ok) {
+          throw new Error(`Repo atau folder tidak ditemukan (${res.status}). Pastikan repo bersifat Public.`);
+        }
+        const files = await res.json();
+        if (!Array.isArray(files)) {
+          throw new Error('Path yang dimasukkan bukan folder.');
+        }
+        const imageFiles = files.filter(f =>
+          f.type === 'file' && /\.(jpe?g|png|webp|gif)$/i.test(f.name) && f.download_url
+        );
+        if (imageFiles.length === 0) {
+          throw new Error('Tidak ada file gambar (.jpg, .png, .webp, .gif) di folder tersebut.');
+        }
+
+        photos = imageFiles.map((f, i) => ({
+          id: `gh-${i}`,
+          title: f.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' '),
+          category: 'GitHub',
+          description: `Dimuat dari ${cleanRepo}${cleanPath ? '/' + cleanPath : ''}`,
+          src: f.download_url
+        }));
+        activeCategory = 'Semua';
+        updateRepoLinks(cleanRepo);
+        renderCategories();
+        renderGallery();
+        try {
+          localStorage.setItem('gallery_github_repo', JSON.stringify({ repo: cleanRepo, folder: cleanPath }));
+        } catch (_) {}
+        showFeedback(`Berhasil memuat ${imageFiles.length} gambar dari ${cleanRepo}.`, false);
+      } catch (err) {
+        showFeedback(err.message || 'Gagal terhubung ke GitHub.', true);
+      }
+    }
+
+    githubForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      loadFromGithub(repoInput.value, folderInput.value);
+    });
+
+    resetLocalBtn.addEventListener('click', () => {
+      photos = [...INITIAL_PHOTOS];
+      activeCategory = 'Semua';
+      updateRepoLinks('');
+      renderCategories();
+      renderGallery();
+      try {
+        localStorage.removeItem('gallery_github_repo');
+      } catch (_) {}
+      showFeedback('Koleksi awal (5 foto) telah dikembalikan.', false);
+    });
+
+    // Init
+    renderCategories();
+    renderGallery();
+    if (window.lucide) {
+      window.lucide.createIcons();
+    }
+  </script>
+</body>
+</html>
